@@ -55,8 +55,9 @@ period, and the upstream exclusion list is honored (currently empty).
 - `Release` runs on `v*` tags and republishes only after generation checks and
   tests pass.
 - Security-relevant distrust/removal changes should ship as an immediate patch
-  release. See [SECURITY.md](SECURITY.md) and
-  [docs/updating.md](docs/updating.md).
+  release. See [SECURITY.md](SECURITY.md),
+  [docs/updating.md](docs/updating.md), and
+  [docs/publishing.md](docs/publishing.md).
 
 ## Deployment caveat
 
