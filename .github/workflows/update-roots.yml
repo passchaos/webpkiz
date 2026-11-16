@@ -1,0 +1,57 @@
+name: Update Mozilla roots
+
+on:
+  schedule:
+    # Monthly, after Mozilla's usual CCADB reporting window.
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Zig 0.16.0
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Fetch CCADB report
+        run: |
+          snapshot_date="$(date -u +%F)"
+          echo "SNAPSHOT_DATE=${snapshot_date}" >> "$GITHUB_ENV"
+          curl -fsSL \
+            -o "data/ccadb-${snapshot_date}.csv" \
+            "https://ccadb.my.salesforce-sites.com/mozilla/IncludedCACertificateReportPEMCSV"
+
+      - name: Regenerate root data
+        run: |
+          python3 tools/generate_roots.py \
+            --input "data/ccadb-${SNAPSHOT_DATE}.csv" \
+            --as-of "${SNAPSHOT_DATE}"
+
+      - name: Test
+        run: zig build test --summary all
+
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore: update Mozilla root snapshot ${SNAPSHOT_DATE}"
+          title: "chore: update Mozilla root snapshot ${SNAPSHOT_DATE}"
+          body: |
+            Automated Mozilla CCADB refresh.
+
+            - Snapshot date: `${SNAPSHOT_DATE}`
+            - Generator: `tools/generate_roots.py`
+            - Tests: `zig build test`
+          branch: "automated/root-update-${SNAPSHOT_DATE}"
+          delete-branch: true
+          add-paths: |
+            data
+            src/data.zig

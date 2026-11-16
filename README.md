@@ -26,12 +26,20 @@ for (webpkiz.tls_server_anchors) |anchor| {
   `std.crypto.Certificate.Bundle` and Vail's X.509 verifier.
 - Mozilla-applied `NameConstraints` are kept separately because they are not
   part of the certificate. Consumers must enforce them.
+- The exact CCADB CSV for each snapshot is pinned under `data/`.
 
 ## Updating
 
 ```sh
-python3 tools/generate_roots.py            # fetch CCADB and rewrite src/data.zig
-python3 tools/generate_roots.py --check    # CI: fail when the snapshot is stale
+python3 tools/generate_roots.py \
+  --input data/ccadb-2026-11-16.csv \
+  --as-of 2026-11-16
+
+python3 tools/generate_roots.py \
+  --check \
+  --input data/ccadb-2026-11-16.csv \
+  --as-of 2026-11-16
+
 zig build test
 ```
 
@@ -39,10 +47,22 @@ The generator filters roots exactly like `rustls/webpki-roots`: the `Websites`
 trust bit is required, a TLS distrust date keeps the root for a 398-day grace
 period, and the upstream exclusion list is honored (currently empty).
 
+## Maintenance
+
+- `CI` verifies the generated snapshot, runs tests, and checks formatting.
+- `Update Mozilla roots` runs monthly and opens a pull request with a new dated
+  CCADB CSV and regenerated `src/data.zig`.
+- `Release` runs on `v*` tags and republishes only after generation checks and
+  tests pass.
+- Security-relevant distrust/removal changes should ship as an immediate patch
+  release. See [SECURITY.md](SECURITY.md) and
+  [docs/updating.md](docs/updating.md).
+
 ## Deployment caveat
 
 A compiled-in root set is only as current as the application binary. It does
 not include enterprise CAs installed on the device, and it cannot follow OS
 trust-policy changes or revocation data. Applications that cannot ship updates
-promptly should use the platform certificate verifier instead. Applications
-that need a deterministic, container-friendly trust set can opt into this data.
+promptly should use a platform certificate verifier (Vail/Netz expose macOS
+Security.framework and Windows CryptoAPI verification). Applications that need
+a deterministic, container-friendly trust set can opt into this data.

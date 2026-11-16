@@ -9,6 +9,8 @@ webpkiz code is licensed under the MIT License (see `LICENSE`).
 - Data license: CDLA-2.0-Permissive
 - Usage terms: https://www.ccadb.org/rootstores/usage#ccadb-data-usage-terms
 - Generated file: `src/data.zig`
+- Pinned source snapshots: `data/ccadb-YYYY-MM-DD.csv`
 
-`src/data.zig` is a derived work of the CCADB data. The generation script in
-`tools/generate_roots.py` is webpkiz code under the MIT License.
+`src/data.zig` and the pinned `data/ccadb-*.csv` files are derived works of the
+CCADB data. The generation script in `tools/generate_roots.py` is webpkiz code
+under the MIT License.

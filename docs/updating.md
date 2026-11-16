@@ -1,16 +1,23 @@
 # Updating the root snapshot
 
-1. Fetch the current Mozilla Included CA Certificate Report:
+The scheduled `Update Mozilla roots` workflow performs these steps monthly and
+opens a pull request. The same steps work locally.
+
+1. Fetch the current Mozilla Included CA Certificate Report into a dated
+   snapshot:
 
    ```sh
-   curl -fsSL -o /tmp/ccadb.csv \
+   date="$(date -u +%F)"
+   curl -fsSL -o "data/ccadb-${date}.csv" \
      'https://ccadb.my.salesforce-sites.com/mozilla/IncludedCACertificateReportPEMCSV'
    ```
 
-2. Regenerate the Zig data with an explicit snapshot date:
+2. Regenerate the Zig data with that snapshot date:
 
    ```sh
-   python3 tools/generate_roots.py --input /tmp/ccadb.csv --as-of YYYY-MM-DD
+   python3 tools/generate_roots.py \
+     --input "data/ccadb-${date}.csv" \
+     --as-of "${date}"
    ```
 
 3. Inspect the generated header. It records the source URL, snapshot date,
@@ -25,7 +32,10 @@
 5. Verify the committed snapshot matches the generator:
 
    ```sh
-   python3 tools/generate_roots.py --check --input /tmp/ccadb.csv --as-of YYYY-MM-DD
+   python3 tools/generate_roots.py \
+     --check \
+     --input "data/ccadb-${date}.csv" \
+     --as-of "${date}"
    ```
 
 The generator mirrors `rustls/webpki-roots` filtering:
@@ -37,4 +47,13 @@ The generator mirrors `rustls/webpki-roots` filtering:
   encoded in the root certificate.
 
 Do not hand-edit `src/data.zig`. The generated file is deterministic for a
-given CSV and snapshot date.
+given CSV and snapshot date. Keep the dated CSV in `data/` so CI can reproduce
+the snapshot without depending on the live CCADB report.
+
+## Release cadence
+
+- Monthly root refresh pull request.
+- Patch release immediately for a Mozilla TLS distrust/removal that affects
+  server authentication.
+- Tag releases as `vX.Y.Z`; the `Release` workflow reruns generation checks and
+  tests before publishing.
