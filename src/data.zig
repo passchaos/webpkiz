@@ -1,15 +1,15 @@
 //! Generated Mozilla CCADB TLS trust anchors. Do not edit by hand.
 //!
 //! Source: https://ccadb.my.salesforce-sites.com/mozilla/IncludedCACertificateReportPEMCSV
-//! As of: 2026-11-16
-//! CCADB SHA-256: c118c158d5a67689ab2d89bf863c442a7c376d56d67d8351718743991c6b392b
+//! As of: 2026-12-01
+//! CCADB SHA-256: 7d0782310d5a12e99512428a2893ae0940d1ed5b5017caf20d34b6acfe4fe309
 //! TLS trust anchors: 112
 //!
 //! Regenerate with `python3 tools/generate_roots.py`.
 
 pub const source_url = "https://ccadb.my.salesforce-sites.com/mozilla/IncludedCACertificateReportPEMCSV";
-pub const as_of = "2026-11-16";
-pub const source_sha256 = "c118c158d5a67689ab2d89bf863c442a7c376d56d67d8351718743991c6b392b";
+pub const as_of = "2026-12-01";
+pub const source_sha256 = "7d0782310d5a12e99512428a2893ae0940d1ed5b5017caf20d34b6acfe4fe309";
 
 pub const Anchor = struct {
     label: []const u8,
